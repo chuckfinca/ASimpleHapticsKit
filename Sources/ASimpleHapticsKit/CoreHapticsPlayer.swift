@@ -11,7 +11,8 @@ import UIKit
 ///   (`prepare` … `gestureEnded`), so the taps of a drag or a held button aren't held up by starting it;
 /// - stops itself `idleStopDelay` after the last use outside a gesture, and at once when the app goes to the
 ///   background, to save power; the next play starts it again;
-/// - plays haptics only (`playsHapticsOnly`), so it neither needs nor changes the app's audio session;
+/// - plays haptics only (`playsHapticsOnly`), made with no audio session (`init(audioSession: nil)`), so it neither
+///   needs nor changes the app's audio session;
 /// - when the system stops it (`stoppedHandler`: an interruption, an error) is started again at the next play;
 ///   when the haptic server resets (`resetHandler`), its pattern players are made again, as Apple requires.
 ///
@@ -86,7 +87,9 @@ public final class CoreHapticsPlayer: HapticPlaying {
         if let engine { return engine }
         guard !engineCouldNotBeMade else { return nil }
         do {
-            let made = try CHHapticEngine()
+            // No audio session, as Apple's documentation advises for an engine that plays only haptics: it then
+            // doesn't follow, route or interrupt the app's own (`init(audioSession:)`).
+            let made = try CHHapticEngine(audioSession: nil)
             made.playsHapticsOnly = true
             // The idle stop below is ours, so it can wait for a gesture to end; the system's would not.
             made.isAutoShutdownEnabled = false
