@@ -2,8 +2,8 @@
 
 Haptics an app names in its own words. The app lists its events (`saved`, `limitReached`) and what each
 feels like; the kit plays them through Core Haptics, falls back to UIKit's feedback generators where Core
-Haptics can't drive the hardware, and does nothing, cheaply, on an iPad or a Mac. Written for Odeion, for
-any app to skin with its own feels.
+Haptics can't drive the hardware, and does nothing, cheaply, on an iPad or a Mac. Written for a
+piano practice app, for any app to skin with its own feels.
 
 - **`HapticFeedback<Event>`**: `play(_:)`, `prepare(for:)` at touch-down, `gestureEnded()`, and an on/off
   switch kept in user defaults (`isEnabled`, on until turned off).
@@ -20,16 +20,13 @@ any app to skin with its own feels.
 
 ## Installation
 
-Checked out beside the app, as a local package. In an XcodeGen `project.yml`:
+In Xcode: File → Add Package Dependencies, then `https://github.com/chuckfinca/ASimpleHapticsKit`. In a `Package.swift`:
 
-```yaml
-packages:
-  ASimpleHapticsKit:
-    path: ../../ASimpleHapticsKit
-targets:
-  MyApp:
-    dependencies:
-      - package: ASimpleHapticsKit
+```swift
+dependencies: [
+    // Before 1.0, a minor version may change the API.
+    .package(url: "https://github.com/chuckfinca/ASimpleHapticsKit", .upToNextMinor(from: "0.1.0"))
+]
 ```
 
 ## Quick start
