@@ -63,10 +63,20 @@ final class HapticFeedbackTests: XCTestCase {
         XCTAssertEqual(player.played, [thud])
     }
 
-    func testTheMacHasNoHapticsSoTheDevicesPlayerIsSilent() {
-        XCTAssertFalse(CHHapticEngine.capabilitiesForHardware().supportsHaptics)
+    #if os(macOS)
+    func testAMacGetsTheSilentPlayer() {
         XCTAssertTrue(HapticPlayers.forThisDevice() is SilentHapticPlayer)
     }
+    #elseif targetEnvironment(simulator)
+    func testAnIPhoneWithoutCoreHapticsGetsUIKitsFeedbackAndAnIPadSilence() {
+        let player = HapticPlayers.forThisDevice()
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertTrue(player is SystemFeedbackPlayer)
+        } else {
+            XCTAssertTrue(player is SilentHapticPlayer)
+        }
+    }
+    #endif
 
     /// Made by hand where the hardware has no haptics, the Core Haptics player must stay quiet, not fail.
     func testCoreHapticsWithoutTheHardwareDoesNothingAndDoesntFail() {
